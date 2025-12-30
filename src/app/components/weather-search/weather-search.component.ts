@@ -4,10 +4,14 @@ import { Weather } from '../../models/weather.model';
 import { catchError, debounceTime, distinctUntilChanged, of, Subject, takeUntil } from 'rxjs';
 import { WeatherService } from '../../services/weather.service';
 import { CommonModule } from '@angular/common';
+import { WeatherIconPipe } from '../../pipes/weather-icon.pipe';
+import { DateFormatPipe } from '../../pipes/date-format.pipe';
+import { TemperaturePipe } from '../../pipes/temperature.pipe';
+import { WindSpeedPipe } from '../../pipes/wind-speed.pipe';
 
 @Component({
   selector: 'app-weather-search',
-  imports: [CommonModule,ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, WeatherIconPipe, DateFormatPipe, TemperaturePipe, WindSpeedPipe],
   templateUrl: './weather-search.component.html',
   styleUrl: './weather-search.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -18,6 +22,9 @@ export class WeatherSearchComponent implements OnInit {
   loading = false;
   error: string | null = null;
   hasSearched = false;
+  temperatureUnit: 'C' | 'F' = 'F'; // Temperature unit toggle
+  windSpeedUnit: 'ms' | 'kmh' | 'mph' = 'mph'; // Wind speed unit
+  currentTime = new Date(); // For displaying current time
 
   private destroy$ = new Subject<void>();
 
@@ -29,6 +36,10 @@ export class WeatherSearchComponent implements OnInit {
   ngOnInit(): void {
     debugger
     this.setupSearch();
+    setInterval(() => {
+      this.currentTime = new Date();
+      this.cdr.markForCheck();
+    }, 60000);
   }
 
   ngOnDestroy(): void {
@@ -104,6 +115,19 @@ export class WeatherSearchComponent implements OnInit {
     this.searchControl.setValue('');
     this.resetSearch();
   }
+
+  toggleTemperatureUnit(): void {
+    this.temperatureUnit = this.temperatureUnit === 'F' ? 'C' : 'F';
+    this.cdr.markForCheck();
+  }
+
+  toggleWindSpeedUnit(): void {
+    const units: ('ms' | 'kmh' | 'mph')[] = ['mph', 'kmh', 'ms'];
+    const currentIndex = units.indexOf(this.windSpeedUnit);
+    this.windSpeedUnit = units[(currentIndex + 1) % units.length];
+    this.cdr.markForCheck();
+  }
+
 
 
 

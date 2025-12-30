@@ -15,18 +15,14 @@
       />
       
       <!-- Clear Button -->
-       @if(searchControl.value){
-              <button
-    
+      <button
+        *ngIf="searchControl.value"
         (click)="clearSearch()"
         class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition duration-200"
         aria-label="Clear search"
       >
         <i class="fas fa-times text-xl"></i>
       </button>
-
-       }
-
     </div>
 
     <!-- Search Hint -->
@@ -58,30 +54,42 @@
   <!-- Weather Display -->
   <div *ngIf="weather && !loading && !error" class="weather-result">
     <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-xl p-8 text-white">
-      <!-- City Name and Icon -->
+      <!-- Header with City and Current Time -->
       <div class="flex items-center justify-between mb-6">
         <div>
           <h3 class="text-3xl font-bold">{{ weather.city }}</h3>
-          <p class="text-blue-100 text-sm mt-1 capitalize">
-            <i class="fas fa-map-marker-alt mr-1"></i>
-            Current Weather
+          <p class="text-blue-100 text-sm mt-1">
+            <i class="fas fa-clock mr-1"></i>
+            {{ currentTime | dateFormat:'time' }}
+          </p>
+          <p class="text-blue-100 text-xs">
+            {{ currentTime | dateFormat:'full' }}
           </p>
         </div>
         <img 
-          [src]="getWeatherIconUrl(weather.icon || '')" 
+          [src]="weather.icon | weatherIcon:'large'" 
           [alt]="weather.description"
-          class="w-24 h-24"
+          class="w-28 h-28"
         />
       </div>
 
-      <!-- Temperature Display -->
+      <!-- Temperature Display with Toggle -->
       <div class="text-center mb-6">
-        <div class="text-7xl font-bold mb-2">
-          {{ weather.temperature }}°
+        <div class="flex items-center justify-center gap-4">
+          <div class="text-7xl font-bold">
+            {{ weather.temperature | temperature:temperatureUnit:'F' }}
+          </div>
+          <button
+            (click)="toggleTemperatureUnit()"
+            class="bg-white bg-opacity-20 hover:bg-opacity-30 rounded-full p-3 transition duration-200"
+            [title]="'Switch to ' + (temperatureUnit === 'F' ? 'Celsius' : 'Fahrenheit')"
+          >
+            <i class="fas fa-sync-alt text-xl"></i>
+          </button>
         </div>
-        <p class="text-2xl text-blue-100 capitalize">{{ weather.description }}</p>
+        <p class="text-2xl text-blue-100 capitalize mt-2">{{ weather.description }}</p>
         <p class="text-blue-200 text-sm mt-2" *ngIf="weather.feelsLike">
-          Feels like {{ weather.feelsLike }}°
+          Feels like {{ weather.feelsLike | temperature:temperatureUnit:'F' }}
         </p>
       </div>
 
@@ -94,25 +102,31 @@
           <p class="text-xl font-semibold">{{ weather.humidity }}%</p>
         </div>
 
-        <!-- Wind Speed -->
+        <!-- Wind Speed with Toggle -->
         <div class="text-center">
           <i class="fas fa-wind text-3xl mb-2 opacity-80"></i>
           <p class="text-sm text-blue-100">Wind Speed</p>
-          <p class="text-xl font-semibold">{{ weather.windSpeed }} mph</p>
+          <button
+            (click)="toggleWindSpeedUnit()"
+            class="text-xl font-semibold hover:text-blue-200 transition duration-200"
+            title="Click to change units"
+          >
+            {{ weather.windSpeed | windSpeed:windSpeedUnit:'mph' }}
+          </button>
         </div>
 
         <!-- Min Temperature -->
         <div class="text-center" *ngIf="weather.tempMin">
           <i class="fas fa-temperature-low text-3xl mb-2 opacity-80"></i>
           <p class="text-sm text-blue-100">Min Temp</p>
-          <p class="text-xl font-semibold">{{ weather.tempMin }}°</p>
+          <p class="text-xl font-semibold">{{ weather.tempMin | temperature:temperatureUnit:'F' }}</p>
         </div>
 
         <!-- Max Temperature -->
         <div class="text-center" *ngIf="weather.tempMax">
           <i class="fas fa-temperature-high text-3xl mb-2 opacity-80"></i>
           <p class="text-sm text-blue-100">Max Temp</p>
-          <p class="text-xl font-semibold">{{ weather.tempMax }}°</p>
+          <p class="text-xl font-semibold">{{ weather.tempMax | temperature:temperatureUnit:'F' }}</p>
         </div>
       </div>
 
@@ -121,6 +135,45 @@
         <i class="fas fa-gauge mr-1"></i>
         Pressure: {{ weather.pressure }} hPa
       </div>
+
+      <!-- Unit Toggle Helper Text -->
+      <div class="mt-6 pt-4 border-t border-blue-400 text-center text-blue-100 text-xs">
+        <i class="fas fa-info-circle mr-1"></i>
+        Click temperature or wind speed to toggle units
+      </div>
+    </div>
+
+    <!-- Additional Info Card -->
+    <div class="bg-white rounded-lg shadow-lg p-6 mt-4">
+      <h4 class="text-lg font-semibold text-gray-800 mb-3">
+        <i class="fas fa-chart-line mr-2 text-blue-500"></i>
+        Weather Details
+      </h4>
+      <div class="space-y-2 text-gray-700">
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="font-medium">Temperature Range:</span>
+          <span>
+            {{ weather.tempMin | temperature:temperatureUnit:'F' }} - 
+            {{ weather.tempMax | temperature:temperatureUnit:'F' }}
+          </span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="font-medium">Condition:</span>
+          <span class="capitalize">{{ weather.description }}</span>
+        </div>
+        <div class="flex justify-between items-center py-2 border-b border-gray-200">
+          <span class="font-medium">Humidity Level:</span>
+          <span>{{ weather.humidity }}% 
+            <span class="text-sm text-gray-500">
+              ({{ weather.humidity > 70 ? 'High' : weather.humidity > 40 ? 'Moderate' : 'Low' }})
+            </span>
+          </span>
+        </div>
+        <div class="flex justify-between items-center py-2">
+          <span class="font-medium">Last Updated:</span>
+          <span>{{ currentTime | dateFormat:'relative' }}</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -128,6 +181,7 @@
   <div *ngIf="!weather && !loading && !error && !hasSearched" class="text-center py-12">
     <i class="fas fa-cloud-sun text-gray-300 text-6xl mb-4"></i>
     <p class="text-gray-500 text-lg">Enter a city name to see the weather</p>
+    <p class="text-gray-400 text-sm mt-2">Try: London, Tokyo, New York, Paris</p>
   </div>
 
   <!-- No Results After Search -->
