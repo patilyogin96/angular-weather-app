@@ -1,0 +1,138 @@
+<div class="weather-search-container max-w-2xl mx-auto p-6">
+  <!-- Search Input Section -->
+  <div class="search-box bg-white rounded-lg shadow-lg p-6 mb-6">
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">
+      <i class="fas fa-search mr-2 text-blue-500"></i>
+      Search Weather
+    </h2>
+    
+    <div class="relative">
+      <input
+        type="text"
+        [formControl]="searchControl"
+        placeholder="Enter city name (e.g., London, New York, Tokyo)..."
+        class="w-full px-4 py-3 pr-12 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-blue-500 transition duration-200"
+      />
+      
+      <!-- Clear Button -->
+       @if(searchControl.value){
+              <button
+    
+        (click)="clearSearch()"
+        class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition duration-200"
+        aria-label="Clear search"
+      >
+        <i class="fas fa-times text-xl"></i>
+      </button>
+
+       }
+
+    </div>
+
+    <!-- Search Hint -->
+    <p class="text-sm text-gray-500 mt-2">
+      <i class="fas fa-info-circle mr-1"></i>
+      Start typing to search for weather in any city worldwide
+    </p>
+  </div>
+
+  <!-- Loading Spinner -->
+  <div *ngIf="loading" class="flex justify-center items-center py-12">
+    <div class="loading-spinner">
+      <div class="spinner-border"></div>
+    </div>
+    <span class="ml-3 text-gray-600 text-lg">Fetching weather data...</span>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error && !loading" class="error-container bg-red-50 border-l-4 border-red-500 p-4 rounded-lg shadow-md mb-6">
+    <div class="flex items-start">
+      <i class="fas fa-exclamation-circle text-red-500 text-2xl mr-3 mt-1"></i>
+      <div>
+        <h3 class="text-red-800 font-semibold text-lg mb-1">Error</h3>
+        <p class="text-red-700">{{ error }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Weather Display -->
+  <div *ngIf="weather && !loading && !error" class="weather-result">
+    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-xl p-8 text-white">
+      <!-- City Name and Icon -->
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h3 class="text-3xl font-bold">{{ weather.city }}</h3>
+          <p class="text-blue-100 text-sm mt-1 capitalize">
+            <i class="fas fa-map-marker-alt mr-1"></i>
+            Current Weather
+          </p>
+        </div>
+        <img 
+          [src]="getWeatherIconUrl(weather.icon || '')" 
+          [alt]="weather.description"
+          class="w-24 h-24"
+        />
+      </div>
+
+      <!-- Temperature Display -->
+      <div class="text-center mb-6">
+        <div class="text-7xl font-bold mb-2">
+          {{ weather.temperature }}°
+        </div>
+        <p class="text-2xl text-blue-100 capitalize">{{ weather.description }}</p>
+        <p class="text-blue-200 text-sm mt-2" *ngIf="weather.feelsLike">
+          Feels like {{ weather.feelsLike }}°
+        </p>
+      </div>
+
+      <!-- Weather Details Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6 pt-6 border-t border-blue-400">
+        <!-- Humidity -->
+        <div class="text-center">
+          <i class="fas fa-tint text-3xl mb-2 opacity-80"></i>
+          <p class="text-sm text-blue-100">Humidity</p>
+          <p class="text-xl font-semibold">{{ weather.humidity }}%</p>
+        </div>
+
+        <!-- Wind Speed -->
+        <div class="text-center">
+          <i class="fas fa-wind text-3xl mb-2 opacity-80"></i>
+          <p class="text-sm text-blue-100">Wind Speed</p>
+          <p class="text-xl font-semibold">{{ weather.windSpeed }} mph</p>
+        </div>
+
+        <!-- Min Temperature -->
+        <div class="text-center" *ngIf="weather.tempMin">
+          <i class="fas fa-temperature-low text-3xl mb-2 opacity-80"></i>
+          <p class="text-sm text-blue-100">Min Temp</p>
+          <p class="text-xl font-semibold">{{ weather.tempMin }}°</p>
+        </div>
+
+        <!-- Max Temperature -->
+        <div class="text-center" *ngIf="weather.tempMax">
+          <i class="fas fa-temperature-high text-3xl mb-2 opacity-80"></i>
+          <p class="text-sm text-blue-100">Max Temp</p>
+          <p class="text-xl font-semibold">{{ weather.tempMax }}°</p>
+        </div>
+      </div>
+
+      <!-- Pressure (if available) -->
+      <div *ngIf="weather.pressure" class="mt-4 text-center text-blue-100 text-sm">
+        <i class="fas fa-gauge mr-1"></i>
+        Pressure: {{ weather.pressure }} hPa
+      </div>
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!weather && !loading && !error && !hasSearched" class="text-center py-12">
+    <i class="fas fa-cloud-sun text-gray-300 text-6xl mb-4"></i>
+    <p class="text-gray-500 text-lg">Enter a city name to see the weather</p>
+  </div>
+
+  <!-- No Results After Search -->
+  <div *ngIf="!weather && !loading && !error && hasSearched && searchControl.value" class="text-center py-12">
+    <i class="fas fa-search text-gray-300 text-6xl mb-4"></i>
+    <p class="text-gray-500 text-lg">Start typing to search for weather...</p>
+  </div>
+</div>

@@ -3,10 +3,11 @@ import { RouterOutlet } from '@angular/router';
 import { WeatherCardComponent } from './components/weather-card/weather-card.component';
 import { HeaderComponent } from './components/header/header.component';
 import { WeatherService } from './services/weather.service';
+import { WeatherSearchComponent } from "./components/weather-search/weather-search.component";
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet,WeatherCardComponent,HeaderComponent],
+  imports: [RouterOutlet, WeatherCardComponent, HeaderComponent, WeatherSearchComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
